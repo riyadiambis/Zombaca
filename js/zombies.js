@@ -8,7 +8,7 @@ import {
 } from './state.js';
 import {
   isFreeSpot, findNearestLand, nearWater, resolveColliders,
-  getSupport, lerpAngle, clampToMaze, insideIsland, blockedForWalker
+  getSupport, lerpAngle, clampToMaze, insideIsland, clampToIsland, blockedForWalker
 } from './world.js';
 import { playSound } from './audio.js';
 import { spawnPuffParticles } from './weapons.js';
@@ -478,6 +478,7 @@ export function getLetterCanvasTexture(letter) {
 
 // Update Perilaku & Animasi Semua Zombie
 // ---------- Arah kabur yang aman ----------
+const ZOMBIE_SEA_MARGIN = 3.2; // jarak minimal zombie dari tepi pulau
 const FLEE_STEER_INTERVAL = 0.125;
 const FLEE_LOOK_AHEAD = 2.6;
 // Belokan yang dicoba berurutan: lurus, lalu makin menyamping (maks ~160 derajat)
@@ -515,6 +516,7 @@ export function updateZombies(dt, isPlaying = true) {
       z.x += z.moveDirX * 1.8 * dt;
       z.z += z.moveDirZ * 1.8 * dt;
       const r = Math.hypot(z.x, z.z);
+      if (!z.inMaze) clampToIsland(z, ZOMBIE_SEA_MARGIN);
       if (r > 20 || nearWater(z.x, z.z, 2.5)) {
         const toCenterAngle = Math.atan2(-z.x, -z.z) + (Math.random() - 0.5) * 0.8;
         z.moveDirX = Math.sin(toCenterAngle);
@@ -736,8 +738,20 @@ export function updateZombies(dt, isPlaying = true) {
       clampToMaze(z);
     }
 
+    // Batas laut: zombie tidak boleh keluar pulau (sama seperti pemain)
+    if (!z.inMaze && !insideIsland(z.x, z.z, ZOMBIE_SEA_MARGIN)) {
+      clampToIsland(z, ZOMBIE_SEA_MARGIN);
+      const toCenter = Math.atan2(-z.x, -z.z) + (Math.random() - 0.5) * 1.0;
+      z.moveDirX = Math.sin(toCenter);
+      z.moveDirZ = Math.cos(toCenter);
+      z.steerOffset = 0;
+    }
+
     // Resolusi Tabrakan Mendatar dengan Rintangan & Tangga
     resolveColliders(z, z.y, 0.65);
+
+    // Pastikan dorongan tabrakan tidak mendorong zombie ke laut
+    if (!z.inMaze) clampToIsland(z, ZOMBIE_SEA_MARGIN);
 
     // Ketinggian Kaki Zombie Sesuai Pijakan
     const zSupp = getSupport(z.x, z.z, z.y);

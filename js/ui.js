@@ -544,6 +544,7 @@ export     const screens = {
 
     export function finishRound() {
       gameStateRef.current = 'ROUND_END';
+      if (window.OFI) window.OFI.selesai(roundState.targets.length, roundState.targets.length, 'kata');
       sceneRefs.targetRingMesh.visible = false;
       sceneRefs.helpArrowGroup.visible = false;
 

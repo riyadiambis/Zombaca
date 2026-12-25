@@ -134,11 +134,13 @@
   if (OFI.tanam) document.documentElement.classList.add('ofi-tanam')
   // Layar pembuka bersama: pemandangan game tetap terlihat, ditambah judul, pilihan kelas, dan tombol Main.
   // data-mulai = tombol mulai asli yang ditekan otomatis. data-tutup = layar pembuka asli yang disembunyikan.
-  const { judul, ket, mulai, tutup, atur } = ini.dataset
+  // data-gambar = sampul game. Dipakai bila pemandangan aslinya kurang menarik untuk pembuka.
+  const { judul, ket, mulai, tutup, atur, gambar } = ini.dataset
   if (!judul) return
   const css = document.createElement('style')
   css.textContent = `${tutup ? `.ofi-buka :is(${tutup}){display:none!important}` : ''}
 #ofi-buka{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:16px;padding:max(22px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom));text-align:center;color:#fff;font-family:"Baloo 2",system-ui,sans-serif;background:linear-gradient(180deg,rgba(9,30,96,.62) 0,rgba(9,30,96,0) 38%,rgba(9,30,96,0) 48%,rgba(9,30,96,.6) 88%);overflow:auto}
+#ofi-buka.sampul{background:#0A2A80}#ofi-buka.sampul>:not(.latar){position:relative}#ofi-buka .latar{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);max-width:none;object-fit:cover;filter:blur(14px) brightness(.72)}#ofi-buka .foto{width:min(100%,520px,calc((100dvh - 400px)*1.5));min-width:min(100%,250px);border-radius:24px;border:5px solid #fff;box-shadow:0 14px 34px rgba(9,30,96,.4)}
 #ofi-buka h1{margin:0;color:#fff;font-weight:800;font-size:clamp(38px,10vw,68px);line-height:.98;letter-spacing:-.01em;text-shadow:0 4px 0 rgba(9,30,96,.55)}
 #ofi-buka p{margin:8px 0 0;font-size:18px;font-weight:700;line-height:1.35;text-shadow:0 2px 6px rgba(9,30,96,.7)}
 #ofi-buka .bawah{display:grid;justify-items:center;gap:12px;width:100%;max-width:560px}
@@ -151,7 +153,7 @@
 #ofi-buka .main:disabled{background:#8FA3D6;box-shadow:0 6px 0 #6379B4}
 #ofi-buka .atur{min-height:44px;border:0;background:none;color:#fff;font:700 16px "Baloo 2",sans-serif;text-decoration:underline;cursor:pointer}
 #ofi-buka button:focus-visible{outline:4px solid #fff;outline-offset:3px}
-@media(max-height:520px){#ofi-buka{padding-top:12px;gap:6px}#ofi-buka h1{font-size:40px}#ofi-buka p{font-size:16px;margin-top:2px}#ofi-buka .bawah{max-width:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center}#ofi-buka .kls{flex-wrap:nowrap;gap:6px}#ofi-buka .kls button{width:44px;height:44px}#ofi-buka .main{min-width:150px;min-height:52px;font-size:24px}}`
+@media(max-height:520px){#ofi-buka.sampul{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto;column-gap:22px;align-items:center}#ofi-buka.sampul .foto{grid-column:1;grid-row:1/3;width:min(100%,calc((100dvh - 40px)*1.5));justify-self:center}#ofi-buka.sampul .bawah{grid-column:2}#ofi-buka.sampul .kls{flex-wrap:wrap}#ofi-buka .foto{border-width:4px}#ofi-buka{padding-top:12px;gap:6px}#ofi-buka h1{font-size:40px}#ofi-buka p{font-size:16px;margin-top:2px}#ofi-buka .bawah{max-width:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center}#ofi-buka .kls{flex-wrap:nowrap;gap:6px}#ofi-buka .kls button{width:44px;height:44px}#ofi-buka .main{min-width:150px;min-height:52px;font-size:24px}}`
   document.head.appendChild(css)
   document.documentElement.classList.add('ofi-buka')
   addEventListener('DOMContentLoaded', () => {
@@ -160,6 +162,12 @@
     el.innerHTML = '<div><h1></h1><p></p></div><div class="hias"></div><div class="bawah"><span class="tanya" id="ofi-kls"></span><div class="kls" role="group" aria-labelledby="ofi-kls"></div><button type="button" class="main">Main</button></div>'
     el.querySelector('h1').textContent = judul
     el.querySelector('p').textContent = ket || ''
+    if (gambar) {
+      el.className = 'sampul'
+      const buat = (kelas) => Object.assign(document.createElement('img'), { src: gambar, alt: '', className: kelas })
+      el.prepend(buat('latar'))
+      el.querySelector('.hias').replaceWith(buat('foto'))
+    }
     const tombol = el.querySelector('.main'), kls = el.querySelector('.kls')
     if (daftar.length > 1) {
       el.querySelector('.tanya').textContent = 'Kelas berapa?'
